@@ -1,6 +1,7 @@
 import { Notice, Platform, PluginSettingTab, Setting } from "obsidian";
 import type PrivateQrSyncPlugin from "./main";
 import { normalizePolicy, normalizeScopes } from "./shared/policy";
+import { getLanAddresses } from "./server/network";
 
 export class PrivateQrSyncSettingTab extends PluginSettingTab {
   constructor(private readonly plugin: PrivateQrSyncPlugin) {
@@ -51,6 +52,23 @@ export class PrivateQrSyncSettingTab extends PluginSettingTab {
             await this.plugin.saveSettings();
           }
         }));
+    const addresses = getLanAddresses();
+    if (addresses.length > 1) {
+      new Setting(this.containerEl)
+        .setName(this.plugin.t("networkAddress"))
+        .setDesc(this.plugin.t("networkAddressDesc"))
+        .addDropdown((dropdown) => {
+          dropdown.addOption("", this.plugin.t("automaticAddress"));
+          for (const address of addresses) dropdown.addOption(address, address);
+          dropdown.setValue(this.plugin.settings.serverAddress ?? addresses[0]);
+          dropdown.onChange(async (value) => {
+            this.plugin.settings.serverAddress = value || undefined;
+            await this.plugin.saveSettings();
+            await this.plugin.restartServer();
+            this.display();
+          });
+        });
+    }
     new Setting(this.containerEl)
       .setName(this.plugin.t("masterWrite"))
       .setDesc(this.plugin.t("masterWriteDesc"))

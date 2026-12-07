@@ -38,6 +38,7 @@ export interface MobilePeer {
 export interface PrivateQrSyncSettings {
   language: Language;
   port: number;
+  serverAddress?: string;
   deviceName: string;
   allowMobileUploads: boolean;
   maxFileSizeMb: number;

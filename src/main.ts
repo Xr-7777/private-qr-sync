@@ -106,7 +106,10 @@ export default class PrivateQrSyncPlugin extends Plugin {
     if (!Platform.isDesktopApp || this.settings.mobilePeer) return;
     await this.server?.stop();
     this.serverAddress = undefined;
-    const address = getLanAddresses()[0];
+    const addresses = getLanAddresses();
+    const address = addresses.includes(this.settings.serverAddress ?? "")
+      ? this.settings.serverAddress
+      : addresses[0];
     if (!address) {
       this.server = undefined;
       new Notice(this.t("noLanAddress"));
@@ -122,6 +125,8 @@ export default class PrivateQrSyncPlugin extends Plugin {
     try {
       await this.server.start(this.settings.port, address);
       this.serverAddress = address;
+      this.settings.serverAddress = address;
+      await this.saveSettings();
       new Notice(this.t("listening", { address, port: this.settings.port }));
     } catch (error) {
       this.server = undefined;

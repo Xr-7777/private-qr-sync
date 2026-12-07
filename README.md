@@ -106,6 +106,14 @@ Keep **Synchronize deletions** off unless deletion propagation is intentional. W
 - Files over 20 MB are skipped by default; the limit is configurable.
 - Android has not been validated and is not currently advertised as supported.
 
+## Using it as a free Obsidian Sync alternative
+
+Private QR Sync is a direct LAN sync tool. When the computer and phone can reach each other on the same private network, it needs no subscription and no cloud server.
+
+For devices on different networks, use Tailscale or ZeroTier to create a private virtual LAN, then select that adapter's reachable private address on the host before generating the QR code. This avoids an Obsidian Sync subscription, but you remain responsible for keeping the host online and managing the private network.
+
+Do not expose the plugin's HTTP port directly to the public internet. The application payload is encrypted, but public exposure still adds scanning, denial-of-service, and configuration risks; the plugin does not provide a relay, account system, or uptime guarantees.
+
 ## Release and development
 
 - [Download the latest release](https://github.com/Xr-7777/private-qr-sync/releases/latest)
