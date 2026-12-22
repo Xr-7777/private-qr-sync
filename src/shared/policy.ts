@@ -3,7 +3,9 @@ import type { PeerPolicy, PeerRecord } from "./types";
 
 export const DEFAULT_PEER_POLICY: PeerPolicy = {
   enabled: true,
-  mode: "two-way",
+  // A newly paired device must never be allowed to upload its local vault
+  // before the host has had a chance to review its per-device policy.
+  mode: "host-to-client",
   paths: [],
   syncDeletes: false,
   deleteEnabledAt: 0,
@@ -22,7 +24,11 @@ export function normalizePolicy(peer: PeerRecord): PeerPolicy {
   }
   return {
     enabled,
-    mode: policy?.mode === "host-to-client" || policy?.mode === "client-to-host" ? policy.mode : "two-way",
+    // Older or incomplete peer records are treated with the same safe default
+    // as a newly paired device. Explicit two-way policies remain unchanged.
+    mode: policy?.mode === "two-way" || policy?.mode === "host-to-client" || policy?.mode === "client-to-host"
+      ? policy.mode
+      : "host-to-client",
     paths,
     syncDeletes: policy?.syncDeletes === true,
     deleteEnabledAt: Number.isFinite(policy?.deleteEnabledAt) ? Math.max(0, policy?.deleteEnabledAt ?? 0) : 0,

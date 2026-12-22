@@ -59,7 +59,7 @@ One computer stays open as the host. Every paired client receives its own revoca
 3. Repeat the installation on every device that will participate.
 4. On the computer that will act as host, open Private QR Sync settings and choose **Show QR code**.
 5. On iPhone/iPad, scan with the system Camera and open the link in Obsidian. On another computer, copy the pairing link and paste it under **Use this computer as a client**.
-6. Back on the host, configure that device's direction, selected paths, deletion policy, and transfer permission.
+6. Back on the host, configure that device's direction, selected paths, deletion policy, and transfer permission. New pairings start in safe **Host → device** mode, so the device cannot upload its local notes before you review the policy; change it to **Two-way** only when that is intentional.
 
 Allow Obsidian through the firewall only on **Private networks**. Keep the host awake and Obsidian open while syncing.
 

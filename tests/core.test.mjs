@@ -6,7 +6,7 @@ import { translate } from "../src/i18n.ts";
 import { inviteFromParams, inviteToUri } from "../src/shared/invite.ts";
 import { getCachedHash } from "../src/shared/manifest-cache.ts";
 import { validateDeletionRecord } from "../src/shared/deletions.ts";
-import { isPathSelected, normalizeScopes } from "../src/shared/policy.ts";
+import { DEFAULT_PEER_POLICY, isPathSelected, normalizePolicy, normalizeScopes } from "../src/shared/policy.ts";
 import { conflictPath, isSyncablePath, validateSyncPath } from "../src/shared/paths.ts";
 import { shouldSyncRevision } from "../src/shared/revision.ts";
 import { planSync } from "../src/shared/sync-plan.ts";
@@ -108,6 +108,19 @@ test("one-way sync treats the chosen source as authoritative without deleting ta
     { kind: "upload", path: "client-only.md", preserveExisting: false },
     { kind: "upload", path: "shared.md", preserveExisting: true },
   ]);
+});
+
+test("new pairings default to host-to-client and never upload during the first sync", () => {
+  assert.equal(DEFAULT_PEER_POLICY.mode, "host-to-client");
+  assert.equal(normalizePolicy({ id: "peer", name: "Phone", secretName: "secret", createdAt: 1 }).mode, "host-to-client");
+  assert.deepEqual(planSync(
+    [{ path: "phone.md", size: 1, mtime: 30, hash: "phone" }],
+    [{ path: "phone.md", size: 1, mtime: 10, hash: "host" }],
+    [],
+    [],
+    DEFAULT_PEER_POLICY.mode,
+    false,
+  ), [{ kind: "download", path: "phone.md", preserveExisting: true }]);
 });
 
 test("one-way deletion follows only the configured source direction", () => {
