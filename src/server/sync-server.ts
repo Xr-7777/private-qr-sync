@@ -208,8 +208,8 @@ export class SyncServer {
       }
       case "/v1/transfer-write": {
         const payload = message.payload as FilePayload;
-        if (!policy.allowTransfers || !settings.allowMobileUploads) {
-          this.sendJson(response, 403, { error: "Transfers to the host are disabled" });
+        if (!policy.allowTransfers || !settings.allowMobileUploads || !canPeerWrite(policy)) {
+          this.sendJson(response, 403, { error: "Transfers to the host are disabled for this device direction" });
           return;
         }
         result = await writeTransferredFile(this.dependencies.app, payload, maxBytes, peer.name);

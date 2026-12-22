@@ -6,7 +6,7 @@ import { translate } from "../src/i18n.ts";
 import { inviteFromParams, inviteToUri } from "../src/shared/invite.ts";
 import { getCachedHash } from "../src/shared/manifest-cache.ts";
 import { validateDeletionRecord } from "../src/shared/deletions.ts";
-import { DEFAULT_PEER_POLICY, isPathSelected, normalizePolicy, normalizeScopes } from "../src/shared/policy.ts";
+import { canPeerWrite, DEFAULT_PEER_POLICY, isPathSelected, normalizePolicy, normalizeScopes } from "../src/shared/policy.ts";
 import { conflictPath, isSyncablePath, validateSyncPath } from "../src/shared/paths.ts";
 import { shouldSyncRevision } from "../src/shared/revision.ts";
 import { planSync } from "../src/shared/sync-plan.ts";
@@ -121,6 +121,11 @@ test("new pairings default to host-to-client and never upload during the first s
     DEFAULT_PEER_POLICY.mode,
     false,
   ), [{ kind: "download", path: "phone.md", preserveExisting: true }]);
+});
+
+test("host-to-client is a hard no-upload policy for both sync and transfer", () => {
+  assert.equal(canPeerWrite({ ...DEFAULT_PEER_POLICY, mode: "host-to-client" }), false);
+  assert.equal(canPeerWrite({ ...DEFAULT_PEER_POLICY, mode: "two-way" }), true);
 });
 
 test("one-way deletion follows only the configured source direction", () => {

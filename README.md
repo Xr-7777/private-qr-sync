@@ -82,6 +82,7 @@ Use this when selected notes should continue following changes.
 - Configure each device independently on the host.
 - Empty selected paths mean the whole vault.
 - One-way sync treats the selected source as authoritative only for matching selected paths.
+- With **Host → device**, the host also rejects one-time device → host transfers, so no client content can write back to the host.
 - Target-only and unselected notes remain untouched.
 - Before a changed target is overwritten, its previous content is copied to `.private-qr-sync-conflicts/`.
 
